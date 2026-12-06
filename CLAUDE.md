@@ -24,8 +24,24 @@ the translation follows it.
 
 - A **fork of LibreChat v0.8.9**. `origin` is `git@github.com:bomsan69/LibreChat.git`; upstream is `LibreChat-AI/LibreChat`.
 - Its purpose is **in-house customization**. Upstream will keep being merged, so **keeping each change small is the top constraint**.
-- There is no fork-specific code yet (the string `boranet` appears nowhere in code, config or docs). `main` is the only local branch and no `upstream` remote is registered.
+- There is no fork-specific application code yet (`boranet` does not appear in `api/`, `client/` or `packages/`). No `upstream` remote is registered.
 - The full set of coding rules lives in `AGENTS.md`. This file carries only what **every change must obey**.
+
+## Related project: the Admin Panel
+
+A separate project, the **LibreChat Admin Panel** (`https://github.com/LibreChat-AI/admin-panel`;
+deployed from the Docker image `registry.librechat.ai/librechat-ai/librechat-admin-panel`), runs
+alongside this app and manages `librechat.yaml`-equivalent config and role/group permissions
+through its own web UI. **Its source is not in this repository.** The local clone used for this
+fork's work on it is at `/Users/jeahyungchung/Project/claude_code/boranet-admin-panel`.
+
+When a requirement here needs a change to the Admin Panel's own source — a new page, a new form,
+anything that only exists in that separate codebase — do not attempt to edit it from this repo.
+Instead, write a dated requirements handoff doc as a new file under
+`/Users/jeahyungchung/Project/claude_code/boranet-admin-panel/docs/frontend_requests/`, named
+`YYYY-MM-DD-<short-description>.md`. Cover: the requirement, the API contract on this app's side
+it should call, and any dependency this app still needs to ship first (API routes this app has
+not built yet, for instance). Whoever works that project picks the file up from there.
 
 ## Commands
 

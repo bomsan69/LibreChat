@@ -13,6 +13,8 @@ const {
   createEmailChangeService,
   createEmailChangeDeps,
   resolveEmailChangeSettings,
+  createPasswordChangeService,
+  hashSecret,
   GenerationJobManager,
   getAppConfigOptionsFromUser,
   normalizeHttpError,
@@ -78,6 +80,16 @@ const emailChangeService = createEmailChangeService(
     appName: process.env.APP_TITLE || 'LibreChat',
   }),
 );
+
+const passwordChangeService = createPasswordChangeService({
+  store: {
+    findUserWithPassword: (userId) => db.findUser({ _id: userId }, '+password'),
+    updateUser: db.updateUser,
+  },
+  comparePassword: (user, password) => comparePassword(user, password, { compare: compareSecret }),
+  hashPassword: hashSecret,
+  minPasswordLength: parseInt(process.env.MIN_PASSWORD_LENGTH, 10) || 8,
+});
 
 const getUserController = async (req, res) => {
   const appConfig = req.config ?? (await getAppConfig(getAppConfigOptionsFromUser(req.user)));
@@ -571,6 +583,25 @@ const confirmEmailChangeController = async (req, res) => {
   }
 };
 
+const changePasswordController = async (req, res) => {
+  try {
+    const userId = req.user?._id?.toString?.() ?? req.user?.id?.toString?.();
+    if (!userId) {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
+    const { currentPassword, newPassword } = req.body ?? {};
+    const result = await passwordChangeService.changePassword({
+      userId,
+      currentPassword,
+      newPassword,
+    });
+    return res.status(result.status).json({ message: result.message, code: result.code });
+  } catch (error) {
+    logger.error('[changePasswordController]', error);
+    return res.status(500).json({ message: 'Something went wrong.' });
+  }
+};
+
 module.exports = {
   getUserController,
   getTermsStatusController,
@@ -579,6 +610,7 @@ module.exports = {
   verifyEmailController,
   requestEmailChangeController,
   confirmEmailChangeController,
+  changePasswordController,
   updateUserPluginsController,
   resendVerificationController,
   deleteUserMcpServers,

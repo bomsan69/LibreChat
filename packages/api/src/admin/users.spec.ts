@@ -39,13 +39,14 @@ function createReqRes(
   overrides: {
     params?: Record<string, string>;
     query?: Record<string, string | string[]>;
+    body?: Record<string, unknown>;
     user?: { _id?: Types.ObjectId; id?: string; role?: string; tenantId?: string };
   } = {},
 ) {
   const req = {
     params: overrides.params ?? {},
     query: overrides.query ?? {},
-    body: {},
+    body: overrides.body ?? {},
     user: overrides.user ?? { _id: new Types.ObjectId(), role: 'admin' },
   } as unknown as ServerRequest;
 
@@ -80,6 +81,7 @@ function createDeps(overrides: Partial<AdminUsersDeps> = {}): AdminUsersDeps {
     cancelSubagentTasks: jest.fn().mockResolvedValue(undefined),
     quiesceUserSchedules: jest.fn().mockResolvedValue(true),
     restoreUserSchedulesFromDeletion: jest.fn().mockResolvedValue(undefined),
+    registerUser: jest.fn().mockResolvedValue({ status: 200, message: 'ok', userCreated: true }),
     generationJobs: {
       getAccountCleanupJobIdsForUser: jest.fn().mockResolvedValue([]),
       getCleanupJob: jest.fn().mockResolvedValue(undefined),
@@ -374,6 +376,156 @@ describe('createAdminUsersHandlers', () => {
 
       expect(status).toHaveBeenCalledWith(500);
       expect(json).toHaveBeenCalledWith({ error: 'Failed to search users' });
+    });
+  });
+
+  describe('createUser', () => {
+    const validBody = {
+      email: 'new@example.com',
+      password: 'supersecret',
+      name: 'New User',
+      username: 'newuser',
+    };
+
+    it('creates a user and returns 201 with the created record', async () => {
+      const registerUser = jest
+        .fn()
+        .mockResolvedValue({ status: 200, message: 'ok', userCreated: true });
+      const created = mockUser({ email: validBody.email, name: validBody.name });
+      const findUsers = jest.fn().mockResolvedValue([created]);
+      const deps = createDeps({ registerUser, findUsers });
+      const handlers = createAdminUsersHandlers(deps);
+      const { req, res, status, json } = createReqRes({ body: validBody });
+
+      await handlers.createUser(req, res);
+
+      expect(registerUser).toHaveBeenCalledWith(
+        {
+          email: validBody.email,
+          password: validBody.password,
+          confirm_password: validBody.password,
+          name: validBody.name,
+          username: validBody.username,
+        },
+        { role: SystemRoles.USER, emailVerified: true },
+      );
+      expect(status).toHaveBeenCalledWith(201);
+      const response = json.mock.calls[0][0];
+      expect(response.email).toBe(validBody.email);
+      expect(response).toHaveProperty('id');
+      expect(response).toHaveProperty('role');
+    });
+
+    it('passes the requested role through to registerUser', async () => {
+      const registerUser = jest
+        .fn()
+        .mockResolvedValue({ status: 200, message: 'ok', userCreated: true });
+      const deps = createDeps({
+        registerUser,
+        findUsers: jest.fn().mockResolvedValue([mockUser()]),
+      });
+      const handlers = createAdminUsersHandlers(deps);
+      const { req, res } = createReqRes({ body: { ...validBody, role: SystemRoles.ADMIN } });
+
+      await handlers.createUser(req, res);
+
+      expect(registerUser).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ role: SystemRoles.ADMIN }),
+      );
+    });
+
+    it('rejects an invalid role with 400', async () => {
+      const deps = createDeps();
+      const handlers = createAdminUsersHandlers(deps);
+      const { req, res, status, json } = createReqRes({
+        body: { ...validBody, role: 'SUPERUSER' },
+      });
+
+      await handlers.createUser(req, res);
+
+      expect(status).toHaveBeenCalledWith(400);
+      expect(json).toHaveBeenCalledWith({ error: 'role must be ADMIN or USER' });
+    });
+
+    it.each(['email', 'password', 'name'])('requires %s', async (field) => {
+      const deps = createDeps();
+      const handlers = createAdminUsersHandlers(deps);
+      const body = { ...validBody, [field]: '' };
+      const { req, res, status } = createReqRes({ body });
+
+      await handlers.createUser(req, res);
+
+      expect(status).toHaveBeenCalledWith(400);
+    });
+
+    it('returns 409 when the email is already in use', async () => {
+      const registerUser = jest.fn().mockResolvedValue({ status: 200, message: 'generic' });
+      const deps = createDeps({ registerUser });
+      const handlers = createAdminUsersHandlers(deps);
+      const { req, res, status, json } = createReqRes({ body: validBody });
+
+      await handlers.createUser(req, res);
+
+      expect(status).toHaveBeenCalledWith(409);
+      expect(json).toHaveBeenCalledWith({ error: 'A user with that email already exists' });
+    });
+
+    it('maps a registerUser validation failure to 400', async () => {
+      const registerUser = jest
+        .fn()
+        .mockResolvedValue({ status: 404, message: 'Password is too short' });
+      const deps = createDeps({ registerUser });
+      const handlers = createAdminUsersHandlers(deps);
+      const { req, res, status, json } = createReqRes({ body: validBody });
+
+      await handlers.createUser(req, res);
+
+      expect(status).toHaveBeenCalledWith(400);
+      expect(json).toHaveBeenCalledWith({ error: 'Password is too short' });
+    });
+
+    it('maps a registerUser domain-not-allowed failure to 403', async () => {
+      const registerUser = jest
+        .fn()
+        .mockResolvedValue({ status: 403, message: 'Registration is not allowed' });
+      const deps = createDeps({ registerUser });
+      const handlers = createAdminUsersHandlers(deps);
+      const { req, res, status, json } = createReqRes({ body: validBody });
+
+      await handlers.createUser(req, res);
+
+      expect(status).toHaveBeenCalledWith(403);
+      expect(json).toHaveBeenCalledWith({ error: 'Registration is not allowed' });
+    });
+
+    it('returns 500 when registerUser fails unexpectedly', async () => {
+      const registerUser = jest
+        .fn()
+        .mockResolvedValue({ status: 500, message: 'Something went wrong' });
+      const deps = createDeps({ registerUser });
+      const handlers = createAdminUsersHandlers(deps);
+      const { req, res, status } = createReqRes({ body: validBody });
+
+      await handlers.createUser(req, res);
+
+      expect(status).toHaveBeenCalledWith(500);
+    });
+
+    it('returns 500 if the user cannot be read back after creation', async () => {
+      const registerUser = jest
+        .fn()
+        .mockResolvedValue({ status: 200, message: 'ok', userCreated: true });
+      const deps = createDeps({ registerUser, findUsers: jest.fn().mockResolvedValue([]) });
+      const handlers = createAdminUsersHandlers(deps);
+      const { req, res, status, json } = createReqRes({ body: validBody });
+
+      await handlers.createUser(req, res);
+
+      expect(status).toHaveBeenCalledWith(500);
+      expect(json).toHaveBeenCalledWith({
+        error: 'User was created but could not be read back',
+      });
     });
   });
 

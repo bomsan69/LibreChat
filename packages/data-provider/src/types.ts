@@ -1120,6 +1120,24 @@ export type TEmailChangeResponse = {
   code?: EmailChangeErrorCode;
 };
 
+export type ChangePasswordErrorCode =
+  | 'current_password_invalid'
+  | 'invalid_request'
+  | 'local_account_required'
+  | 'password_too_long'
+  | 'password_too_short'
+  | 'same_password';
+
+export type TChangePassword = {
+  currentPassword: string;
+  newPassword: string;
+};
+
+export type TChangePasswordResponse = {
+  message: string;
+  code?: ChangePasswordErrorCode;
+};
+
 export type TRefreshTokenResponse = {
   token?: string;
   user?: TUser;

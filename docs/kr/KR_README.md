@@ -65,6 +65,22 @@ npm workspaces + Turborepo 모노레포 구조다:
 즉 현재 패턴은 **새 기능이 코드 변경이 아니라 설정 + 마운트된 MCP 서버로 들어온다**는 것이다.
 그 경로를 우선하라.
 
+### 모델 하나로 고정하기
+
+기본값으로 적용되어 있지는 않다(언제든 한 줄만 되돌리면 다른 provider로 전환 가능). 하지만 이
+배포를 셀프호스팅 모델 `qwen3.8-27b-awq` 하나만 제공하도록 묶는 것은 전부 설정만으로 가능하다.
+
+- `librechat.yaml`의 `Qwen3.6` 엔드포인트에서 `models.fetch: true`를 지우고
+  `models.default: ["qwen3.8-27b-awq"]`만 남긴다. 그러면 모델 선택 목록에 이 모델 하나만
+  표시되고, 다른 모델명을 직접 입력할 수 있는 자유 입력 칸도 없다.
+- `.env`에 `ENDPOINTS=agents`를 설정한다. 그러면 지금 `OPENAI_API_KEY=user_provided` 등으로
+  켜져 있는 기본 내장 엔드포인트(OpenAI/Anthropic/Google/Assistants)가 엔드포인트 선택 목록에서
+  완전히 사라진다. `Qwen3.6` 같은 커스텀 엔드포인트는 이 목록과 무관하게 항상 노출된다.
+  `agents`는 목록에 남겨 둬야 한다 — 이 포크의 ERP MCP 기능이 Agents 엔드포인트를 통해 동작하므로,
+  빼면 ERP 연동까지 같이 죽는다.
+- 선택: `librechat.yaml`에 `interface.modelSelect: false`를 추가하면 모델 선택 드롭다운 UI 자체를
+  숨길 수 있다. 단, `modelSpecs`를 쓰지 않을 때만(지금 상태) 효과가 있다.
+
 ---
 
 ## 사전 요구사항

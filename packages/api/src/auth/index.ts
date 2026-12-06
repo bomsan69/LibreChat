@@ -11,6 +11,7 @@ export * from './refresh';
 export * from './googleRefresh';
 export * from './agent';
 export * from './password';
+export * from './passwordChange';
 export * from './hashing';
 export * from './recovery';
 export * from './passkey';

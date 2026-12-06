@@ -63,6 +63,23 @@ Keep a copy of them somewhere your team can restore from, and keep the API keys 
 So the current pattern is: **new capability arrives as configuration plus a mounted MCP server, not
 as a code change.** Prefer that path.
 
+### Locking the deployment to a single model
+
+Not applied by default (so switching providers back is a one-line revert), but entirely
+config-only when you want this deployment to offer nothing but the self-hosted `qwen3.8-27b-awq`
+model:
+
+- In `librechat.yaml`, drop `models.fetch: true` from the `Qwen3.6` endpoint and keep only
+  `models.default: ["qwen3.8-27b-awq"]`. The model picker then lists exactly that one model —
+  there is no free-text entry a user could type another model name into.
+- In `.env`, set `ENDPOINTS=agents`. This hides the built-in OpenAI/Anthropic/Google/Assistants
+  endpoints (enabled today via `OPENAI_API_KEY=user_provided` and similar) from the endpoint
+  picker entirely. Custom endpoints such as `Qwen3.6` are always shown regardless of this list.
+  Keep `agents` in the list — this fork's ERP MCP tooling runs through the Agents endpoint, so
+  removing it would take the ERP integration down with it.
+- Optional: add `interface.modelSelect: false` to `librechat.yaml` to hide the model dropdown UI
+  entirely. This only takes effect when no `modelSpecs` are configured, which is the case here.
+
 ---
 
 ## Prerequisites

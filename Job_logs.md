@@ -17,3 +17,29 @@
 
 ### 브랜치 작업 규칙 도입
 - `CLAUDE.md` — `## Branching` 절 추가. 코드 수정은 `YYYY-MM-DD-<설명>` 브랜치에서 수행, `main` 체크아웃 상태에서 코드 수정 요청 시 사전 확인 필수. 작업 흐름 1단계를 브랜치 확인으로 변경
+
+### 빌드 에러 수정
+- `packages/api/src/agents/events/subject.ts` — `RECORD` 상수에 명시적 타입 어노테이션 추가. `isolatedDeclarations` 요건으로 `npm run build:packages` 클린 설치 시 빌드 실패하던 문제 해결
+
+### Admin이 사용자 생성하는 API 추가
+- `packages/api/src/admin/users.ts` — `createUser` 핸들러 추가. 기존 `registerUser`(CLI와 동일 로직) 재사용, 생성 후 `emailVerified: true`로 인증메일 생략
+- `api/server/routes/admin/users.js` — `POST /` 라우트 연결, `MANAGE_USERS` capability로 보호
+- `packages/api/src/admin/users.spec.ts` — createUser 테스트 10건 추가
+
+### 모델 고정 설정 방법 문서화 (설정만으로 가능)
+- `README.md` / `docs/kr/KR_README.md` — "Locking the deployment to a single model" 절 추가. `models.fetch` 제거 + `models.default`, `.env`의 `ENDPOINTS=agents`, `interface.modelSelect: false` 설정법 기술
+
+### 관련 프로젝트(Admin Panel) 문서 핸드오프 체계 도입
+- `CLAUDE.md` / `docs/kr/KR_CLAUDE.md` — Admin Panel(`LibreChat-AI/admin-panel`, 별도 저장소) 로컬 클론 위치와 `docs/frontend_requests/YYYY-MM-DD-*.md` 요구사항 핸드오프 컨벤션 명시
+
+### 로그인 후 비밀번호 직접 변경 기능 추가
+- `packages/api/src/auth/passwordChange.ts` 신규 — 현재 비밀번호 검증 후 새 비밀번호 해싱·저장하는 서비스
+- `packages/api/src/auth/rateLimits.ts` — `createPasswordChangeLimiter` 추가 (`PASSWORD_CHANGE_USER_MAX/WINDOW` env로 설정 가능)
+- `api/server/middleware/limiters/passwordChangeLimiter.js` 신규, `api/server/middleware/limiters/index.js` 등록
+- `api/server/controllers/UserController.js` / `api/server/routes/user.js` — `POST /api/user/password/change` 연결
+- `packages/data-provider/src/types.ts` / `api-endpoints.ts` / `data-service.ts` — 타입·엔드포인트·서비스 함수 추가
+- `client/src/components/Nav/SettingsTabs/Account/ChangePassword.tsx` 신규 — 계정 설정 Security 섹션에 추가 (로컬 계정만 노출)
+- `client/src/data-provider/Auth/mutations.ts` — `useChangePasswordMutation` 추가
+- `client/src/components/Nav/Settings/registry.tsx` — `changePassword` 항목 등록
+- `client/src/locales/en/translation.json` — 관련 번역 키 18개 추가
+- `packages/api/src/auth/passwordChange.spec.ts`, `client/.../__tests__/ChangePassword.spec.tsx` 신규 테스트 추가
