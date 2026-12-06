@@ -1,38 +1,46 @@
 # LibreChat contributor and agent guidance
 
+**Read `CLAUDE.md` and `ARCHITECTURE.md` first.** `CLAUDE.md` holds this fork's working rules —
+commands, the hard prohibitions, the per-change workflow and the in-house customization policy —
+and `ARCHITECTURE.md` describes the structure, module responsibilities and data flow. `AGENTS.md`
+is the upstream technical guidance and stays as it is: add fork-specific rules to `CLAUDE.md`,
+not here. Where the two disagree about this repository, `CLAUDE.md` wins.
+
 `AGENTS.md` is the repository's contributor guidance. Backend code lives in `packages/api`
 (TypeScript) and `packages/data-schemas` (database methods); `api` is legacy Express wiring.
 Shared API types and services live in `packages/data-provider`, and the React app lives in
 `client` with shared primitives in `packages/client`. Chat state, transport and message components
 are moving into `packages/chat` (`@librechat/chat`), which never imports the app.
 
+Write every Markdown file in English. When a change adds a module or a directory, update
+`ARCHITECTURE.md` in the same change, and when `README.md`, `ARCHITECTURE.md` or `CLAUDE.md`
+changes, update its Korean translation under `docs/kr/KR_*.md` in that same change.
+
 ## Branching and pull requests
 
-Normally branch off `dev` and target `dev`; `gh pr create` defaults to `main`, so pass `--base dev`
-explicitly. `main` is the released branch, kept as a fast-forward of `dev` and synced as-is — never
-open a backport pull request to `main`, because anything merged to `dev` reaches it at the next
-sync. Pull requests opened against `main` are retargeted automatically.
+**This fork does not have upstream's branch layout.** `main` is the only branch here, there is no
+`dev` or `canary`, and no `upstream` remote is registered — so upstream's "branch off `dev`, pass
+`--base dev`, never backport to `main`" workflow and its canary exception do not apply. Branch off
+`main` and target `main` unless the maintainer says otherwise. Before syncing from upstream,
+register the remote (`git remote add upstream https://github.com/LibreChat-AI/LibreChat.git`).
 
-**Maintainer-directed canary exception:** Experimental work, or a PR ready to merge after review but
-not yet suitable for the next `main` sync, may instead target `canary`. The maintainer may choose
-this before work starts or while reviewing a stale PR. For new canary work, branch from the current
-`origin/canary` and pass `--base canary` explicitly; do not silently retarget an existing PR or
-promote canary code to `dev`. If a stale PR is redirected to canary, first check its base, diff and
-reviewed head against current canary; coordinate any rebase or new PR with the maintainer. A PR
-explicitly based on `canary` stays there; the main-to-dev retarget workflow does not move it.
+Name every branch with a date prefix, `YYYY-MM-DD-<short-description>`. Code changes never happen
+directly on `main`: when one is requested while `main` is checked out, confirm with the maintainer
+before editing anything. `CLAUDE.md` states this rule.
 
-Still link related issues in the PR (for example, `Related to #N`) so the work remains
-traceable. `Fixes #N` does not close an issue on a `dev` or `canary` merge — GitHub honors closing
-keywords only on the default branch. Close resolved issues by hand after merging. Worktrees share
-one stash stack, so never use a bare `git stash pop`. Prefer a WIP commit; if a stash is necessary,
-apply the specific tagged entry. The `target: main` label and release-bound upstream branches are
-exempt from the main-to-dev retarget workflow; do not use either to backport ordinary work.
+Link related issues in the pull request (for example, `Related to #N`) so the work remains
+traceable. Worktrees share one stash stack, so never use a bare `git stash pop`. Prefer a WIP
+commit; if a stash is necessary, apply the specific tagged entry.
 
 Keep each PR focused on one independently reviewable change. When implementation, review, or
 local/automated e2e testing uncovers another bug or edge case, track it and open a separate PR as
 soon as it is identified if it can ship independently. Do not let surfaced gaps accumulate in the
 current PR. Keep required fixes, their callers and tests together; split large changes into
 coherent, reviewable steps rather than bundling unrelated work.
+
+Because this fork keeps merging upstream, how little upstream code a change touches is part of its
+quality. Prefer a new file and a one-line call site over editing an existing upstream file, and
+prefer a `configSchema` field over a code change at all. `CLAUDE.md` states the full policy.
 
 Write the description for a reader who has not followed the branch: what breaks, what triggers it,
 how it behaves after the change, then one or two views of the mechanism — a focused diff, a call

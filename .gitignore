@@ -186,6 +186,8 @@ claude-flow
 # Removed Windows wrapper files per user request
 hive-mind-prompt-*.txt
 CLAUDE.md
+# This fork's CLAUDE.md is shared project guidance, not a personal file.
+!CLAUDE.md
 .gsd
 codedb.snapshot
 scripts/activity-labels/results/

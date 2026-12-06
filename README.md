@@ -1,262 +1,294 @@
-<p align="center">
-  <a href="https://librechat.ai">
-    <img src="client/public/assets/logo.svg" height="256">
-  </a>
-  <h1 align="center">
-    <a href="https://librechat.ai">LibreChat</a>
-  </h1>
-</p>
+# LibreChat (in-house fork)
 
-<p align="center">
-  <strong>English</strong> ·
-  <a href="README.zh.md">中文</a> ·
-  <a href="README.ru.md">Русский</a>
-</p>
+A self-hosted AI chat and agent platform, forked from LibreChat and customized for in-house use.
+This README covers how to run it in development, how to deploy it, and what to know before changing
+the code.
 
-<p align="center">
-  <a href="https://discord.librechat.ai"> 
-    <img
-      src="https://img.shields.io/discord/1086345563026489514?label=&logo=discord&style=for-the-badge&logoWidth=20&logoColor=white&labelColor=000000&color=blueviolet">
-  </a>
-  <a href="https://www.youtube.com/@LibreChat"> 
-    <img
-      src="https://img.shields.io/badge/YOUTUBE-red.svg?style=for-the-badge&logo=youtube&logoColor=white&labelColor=000000&logoWidth=20">
-  </a>
-  <a href="https://docs.librechat.ai"> 
-    <img
-      src="https://img.shields.io/badge/DOCS-blue.svg?style=for-the-badge&logo=read-the-docs&logoColor=white&labelColor=000000&logoWidth=20">
-  </a>
-  <a aria-label="Sponsors" href="https://github.com/sponsors/danny-avila">
-    <img
-      src="https://img.shields.io/badge/SPONSORS-brightgreen.svg?style=for-the-badge&logo=github-sponsors&logoColor=white&labelColor=000000&logoWidth=20">
-  </a>
-</p>
+## Project Info
 
-<p align="center">
-<a href="https://railway.com/deploy/librechat-official?referralCode=HI9hWz&utm_medium=integration&utm_source=readme&utm_campaign=librechat">
-  <img src="https://railway.com/button.svg" alt="Deploy on Railway" height="30">
-</a>
-<a href="https://template.cloud.sealos.io/deploy?templateName=librechat">
-  <img src="https://raw.githubusercontent.com/labring-actions/templates/main/Deploy-on-Sealos.svg" alt="Deploy on Sealos" height="30">
-</a>
-</p>
+| Item | Value |
+|---|---|
+| **Path** | `/Users/jeahyungchung/Project/claude_code/boranet_LibreChat` |
+| **Repository** | `https://github.com/bomsan69/LibreChat` |
+| **Upstream** | `https://github.com/LibreChat-AI/LibreChat` |
+| **Version** | `v0.8.9` (`package.json`) |
+| **Runtime** | Node 24.22.3 (`.nvmrc`), npm 11.13.0, Bun 1.4.4 optional (`.bun-version`) |
 
-<p align="center">
-  <a href="https://www.librechat.ai/docs/translation">
-    <img 
-      src="https://img.shields.io/badge/dynamic/json.svg?style=for-the-badge&color=2096F3&label=locize&query=%24.translatedPercentage&url=https://api.locize.app/badgedata/4cb2598b-ed4d-469c-9b04-2ed531a8cb45&suffix=%+translated" 
-      alt="Translation Progress">
-  </a>
-</p>
-
-## 🚀 What's New in v0.8.9
-
-- **Chat Projects:** Organize conversations with shared instructions and reference files.
-- **Account protection:** Register passkeys, change your email, and manage stronger account security controls.
-- **Agent Channels (beta):** Connect Agents to Slack with linked accounts, approvals, and feedback.
-- **Background Responses:** Save, review, cancel, and recover Agent API responses independently of a chat connection.
-- **SDK-backed Agents (experimental):** Register local or remote runtimes with authorized host-tool access.
-- **Tools and prompts:** Use MCP Apps, deferred Tool Search, clearer approvals, and Langfuse prompts in the catalog and Agent instructions.
-- **BYOM (highly experimental):** Enroll personal machines, select per-chat workspaces, copy attachments, and track pull requests.
-- **Agent controls:** Answer inline Ask User questions and follow resumable background Subagents with clearer task progress.
-- **Models:** Added Gemini 4 Hydrogen, GPT-6.1 Terra, Claude Fable 5.2, GPT Image 2.6 Sunburst/Flare, and restricted-access Mythos 5.2/GPT-6 Cyber.
-- **UI polish:** Deployment themes, chat controls, notifications, right-to-left layouts, restored drafts, thinking settings, and Read Aloud.
-- **Performance and security:** Faster chat loading, fewer composer re-renders, Node.js security updates, and stronger auth, file, and tool safeguards.
-
-Read the [full v0.8.9 changelog](https://www.librechat.ai/changelog/v0.8.9).
-
-# ✨ Features
-
-- 🖥️ **UI & Experience** inspired by ChatGPT with enhanced design and features
-
-- 🤖 **AI Model Selection**:  
-  - Anthropic (Claude), AWS Bedrock, OpenAI, Azure OpenAI, Google, Vertex AI, OpenAI Responses API (incl. Azure)
-  - [Custom Endpoints](https://www.librechat.ai/docs/quick_start/custom_endpoints): Use any OpenAI-compatible API with LibreChat, no proxy required
-  - Compatible with [Local & Remote AI Providers](https://www.librechat.ai/docs/configuration/librechat_yaml/ai_endpoints):
-    - Ollama, [AMD Lemonade](https://lemonade-server.ai/), groq, Cohere, Mistral AI, Apple MLX, koboldcpp, together.ai,
-    - OpenRouter, Helicone, Perplexity, ShuttleAI, Deepseek, Qwen, and more
-
-- 🔧 **[Code Interpreter API](https://www.librechat.ai/docs/features/code_interpreter)**: 
-  - Secure, Sandboxed Execution in Python, Node.js (JS/TS), Go, C/C++, Java, PHP, Rust, and Fortran
-  - Seamless File Handling: Upload, process, and download files directly
-  - No Privacy Concerns: Fully isolated and secure execution
-  - Open-Source & Self-Hostable: powered by [ClickHouse/code-interpreter](https://github.com/ClickHouse/code-interpreter)
-
-- 🔦 **Agents & Tools Integration**:  
-  - **[LibreChat Agents](https://www.librechat.ai/docs/features/agents)**:
-    - No-Code Custom Assistants: Build specialized, AI-driven helpers
-    - Agent Marketplace: Discover and deploy community-built agents
-    - Collaborative Sharing: Share agents with specific users and groups
-    - Flexible & Extensible: Use MCP Servers, tools, file search, code execution, and more
-    - [Skills](https://www.librechat.ai/docs/features/skills): Create reusable `SKILL.md` instruction bundles for manual, automatic, or always-on agent workflows
-    - [Agent Plugins](https://www.librechat.ai/docs/features/agent_plugins): Experimentally bundle deployment Skills and MCP servers into startup-loaded packages
-    - [Subagents](https://www.librechat.ai/docs/features/subagents): Delegate focused work to isolated child agent runs with their own context windows
-    - Agent Management API: Automate Agent, file, and Skill management with deployment-bound OIDC clients
-    - Attached Code Workspaces: Let Agents inspect, search, edit, and run commands in managed or personal workspaces (highly experimental)
-    - Compatible with Custom Endpoints, OpenAI, Azure, Anthropic, AWS Bedrock, Google, Vertex AI, Responses API, and more
-    - [Model Context Protocol (MCP) Support](https://modelcontextprotocol.io/clients#librechat) for Tools
-
-- 🔍 **Web Search**:  
-  - Search the internet and retrieve relevant information to enhance your AI context
-  - Combines search providers, content scrapers, and result rerankers for optimal results
-  - **Customizable Jina Reranking**: Configure custom Jina API URLs for reranking services
-  - **[Learn More →](https://www.librechat.ai/docs/features/web_search)**
-
-- 🪄 **Generative UI with Code Artifacts**:  
-  - [Code Artifacts](https://youtu.be/GfTj7O4gmd0?si=WJbdnemZpJzBrJo3) create React, HTML, and Mermaid content directly in chat
-  - Open previews fullscreen and export Mermaid diagrams as SVG or PNG
-
-- 🎨 **Image Generation & Editing**
-  - Text-to-image and image-to-image with [GPT-Image-1](https://www.librechat.ai/docs/features/image_gen#1--openai-image-tools-recommended)
-  - Text-to-image with [Stable Diffusion](https://www.librechat.ai/docs/features/image_gen#3--stable-diffusion-local), [Flux](https://www.librechat.ai/docs/features/image_gen#4--flux), or any [MCP server](https://www.librechat.ai/docs/features/image_gen#5--model-context-protocol-mcp)
-  - Produce stunning visuals from prompts or refine existing images with a single instruction
-
-- 💾 **Presets & Context Management**:  
-  - Create, Save, & Share Custom Presets  
-  - Switch between AI Endpoints and Presets mid-chat
-  - Edit, Resubmit, and Continue Messages with Conversation branching  
-  - Create and share prompts with specific users and groups
-  - [Fork Messages & Conversations](https://www.librechat.ai/docs/features/fork) for Advanced Context control
-  - Compact long conversations on demand while preserving recent context
-
-- 💬 **Multimodal & File Interactions**:  
-  - Upload and analyze images with Claude 3, GPT-4.5, GPT-4o, o1, Llama-Vision, and Gemini 📸  
-  - Chat with Files using Custom Endpoints, OpenAI, Azure, Anthropic, AWS Bedrock, & Google 🗃️
-  - Copy messages as formatted rich text for documents, email, and collaboration apps
-
-- 🌎 **Multilingual UI**:
-  - English, 中文 (简体), 中文 (繁體), العربية, Deutsch, Español, Français, Italiano
-  - Polski, Português (PT), Português (BR), Русский, 日本語, Svenska, 한국어, Tiếng Việt
-  - Türkçe, Nederlands, עברית, Català, Čeština, Dansk, Eesti, فارسی
-  - Suomi, Magyar, Հայերեն, Bahasa Indonesia, ქართული, Latviešu, ไทย, ئۇيغۇرچە
-
-- 🧠 **Reasoning UI**:  
-  - Dynamic Reasoning UI for Chain-of-Thought/Reasoning AI models like DeepSeek-R1
-
-- 🎨 **Customizable Interface**:  
-  - Customizable Dropdown & Interface that adapts to both power users and newcomers
-  - Light, dark, system, and high-contrast appearance modes
-
-- 📈 **Observability**:
-  - Export traces and logs with OpenTelemetry and connect Langfuse for Agent and model insights
-
-- 🌊 **[Resumable Streams](https://www.librechat.ai/docs/features/resumable_streams)**:  
-  - Never lose a response: AI responses automatically reconnect and resume if your connection drops
-  - Multi-Tab & Multi-Device Sync: Open the same chat in multiple tabs or pick up on another device
-  - Production-Ready: Works from single-server setups to horizontally scaled deployments with Redis
-
-- 🗣️ **Speech & Audio**:  
-  - Chat hands-free with Speech-to-Text and Text-to-Speech  
-  - Automatically send and play Audio  
-  - Supports OpenAI, Azure OpenAI, and Elevenlabs
-
-- 📥 **Import & Export Conversations**:  
-  - Import Conversations from LibreChat, ChatGPT, Chatbot UI  
-  - Export conversations as screenshots, markdown, text, json
-
-- 🔍 **Search & Discovery**:  
-  - Search all messages/conversations
-
-- 👥 **Multi-User & Secure Access**:
-  - Multi-User, Secure Authentication with OAuth2, LDAP, & Email Login Support
-  - Built-in Moderation, and Token spend tools
-
-- 🎛️ **[Admin Panel](https://www.librechat.ai/docs/features/admin_panel)**:
-  - Browser-based UI to manage users, groups, roles, and configuration overrides
-  - Edit settings and per-role/group permissions live, without redeploying
-  - Bundled with the Docker Compose stacks for one-command setup
-
-- ⚙️ **Configuration & Deployment**:  
-  - Configure Proxy, Reverse Proxy, Docker, & many Deployment options  
-  - Use [S3 with CloudFront](https://www.librechat.ai/docs/configuration/cdn/cloudfront) for stable media links, edge delivery, signed cookies, and secured downloads
-  - Use completely local or deploy on the cloud
-
-- 📖 **Open-Source & Community**:  
-  - Completely Open-Source & Built in Public  
-  - Community-driven development, support, and feedback
-
-[For a thorough review of our features, see our docs here](https://docs.librechat.ai/) 📚
-
-## 🪶 All-In-One AI Conversations with LibreChat
-
-LibreChat is a self-hosted AI chat platform that unifies all major AI providers in a single, privacy-focused interface.
-
-Beyond chat, LibreChat provides AI Agents, Model Context Protocol (MCP) support, Artifacts, Code Interpreter, custom actions, conversation search, and enterprise-ready multi-user authentication.
-
-Open source, actively developed, and built for anyone who values control over their AI infrastructure.
+A Korean translation of this file is at [`docs/kr/KR_README.md`](docs/kr/KR_README.md).
 
 ---
 
-## 🌐 Resources
+## Overview
 
-**GitHub Repo:**
-  - **RAG API:** [github.com/LibreChat-AI/rag-api](https://github.com/LibreChat-AI/rag-api)
-  - **Website:** [github.com/LibreChat-AI/librechat.ai](https://github.com/LibreChat-AI/librechat.ai)
+LibreChat puts many LLM providers (OpenAI, Anthropic, Google, AWS Bedrock, Azure, and any
+OpenAI-compatible endpoint) behind one web chat UI, and runs agents on top of them: LangGraph-based
+agent graphs with MCP servers, skills and code execution as tools, resumable streaming, approval
+gates, scheduled runs and inbound channels such as Slack.
 
-**Other:**
-  - **Website:** [librechat.ai](https://librechat.ai)
-  - **Documentation:** [librechat.ai/docs](https://librechat.ai/docs)
-  - **Blog:** [librechat.ai/blog](https://librechat.ai/blog)
+It is an npm workspaces + Turborepo monorepo:
 
----
+| Workspace | What it is |
+|---|---|
+| `api/` | Express server — wiring only (routes, middleware registration, calls into TypeScript) |
+| `packages/api/` | `@librechat/api` — all backend logic, in TypeScript |
+| `packages/data-schemas/` | `@librechat/data-schemas` — Mongoose schemas, models and database methods |
+| `packages/data-provider/` | `librechat-data-provider` — types, endpoint definitions and the `librechat.yaml` schema shared by both sides |
+| `client/` | React + Vite single-page app |
+| `packages/client/`, `packages/chat/` | Shared UI primitives, and the app-independent chat state/transport layer |
+| `packages/channel-gateway/` | Slack and other channel workers (separate process) |
 
-## 📝 Changelog
-
-Keep up with the latest updates by visiting the releases page and notes:
-- [Releases](https://github.com/LibreChat-AI/LibreChat/releases)
-- [Changelog](https://www.librechat.ai/changelog) 
-
-**⚠️ Please consult the [changelog](https://www.librechat.ai/changelog) for breaking changes before updating.**
-
----
-
-## ⭐ Star History
-
-<p align="center">
-  <a href="https://www.star-history.com/?type=date&repos=danny-avila%2FLibreChat">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=danny-avila/LibreChat&type=date&theme=dark&legend=top-left&sealed_token=CXsk3L39t1nlibOv3pQloYwrz8R_yXxCAe1X3DG8sEnmu3PZvzSRZGf7JvisknF83yXqMwR6IcuKLolIQBulChAOseTYP1TDglfT6clOHXzspF-DJhmmsnGasrGpLfCeOEU56Bx761CJp9xDxza5rbyXW3F1GqWNtDf9pMroBq86vS70ilRWu16VyucF" />
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=danny-avila/LibreChat&type=date&legend=top-left&sealed_token=CXsk3L39t1nlibOv3pQloYwrz8R_yXxCAe1X3DG8sEnmu3PZvzSRZGf7JvisknF83yXqMwR6IcuKLolIQBulChAOseTYP1TDglfT6clOHXzspF-DJhmmsnGasrGpLfCeOEU56Bx761CJp9xDxza5rbyXW3F1GqWNtDf9pMroBq86vS70ilRWu16VyucF" />
-      <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=danny-avila/LibreChat&type=date&legend=top-left&sealed_token=CXsk3L39t1nlibOv3pQloYwrz8R_yXxCAe1X3DG8sEnmu3PZvzSRZGf7JvisknF83yXqMwR6IcuKLolIQBulChAOseTYP1TDglfT6clOHXzspF-DJhmmsnGasrGpLfCeOEU56Bx761CJp9xDxza5rbyXW3F1GqWNtDf9pMroBq86vS70ilRWu16VyucF" />
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://trendshift.io/repositories/4685" target="_blank" style="padding: 10px;">
-    <img src="https://trendshift.io/api/badge/repositories/4685" alt="LibreChat-AI%2FLibreChat | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/>
-  </a>
-  <a href="https://runacap.com/ross-index/q1-24/" target="_blank" rel="noopener" style="margin-left: 20px;">
-    <img style="width: 260px; height: 56px" src="https://runacap.com/wp-content/uploads/2024/04/ROSS_badge_white_Q1_2024.svg" alt="ROSS Index - Fastest Growing Open-Source Startups in Q1 2024 | Runa Capital" width="260" height="56"/>
-  </a>
-</p>
+See [`ARCHITECTURE.md`](ARCHITECTURE.md) for module responsibilities, the request path and the
+dependency graph. Read it before changing code.
 
 ---
 
-## ✨ Contributions
+## What this deployment already customizes
 
-Contributions, suggestions, bug reports and fixes are welcome!
+Both files below are **gitignored**, so they are per-machine and not shared through the repository.
+Keep a copy of them somewhere your team can restore from, and keep the API keys out of commits.
 
-For new features, components, or extensions, please open an issue and discuss before sending a PR.
+**`librechat.yaml`** — runtime configuration:
+- A custom OpenAI-compatible endpoint named `Qwen3.6` (`baseURL` + `apiKey`, `models.fetch: true`)
+- An `erp` MCP server over stdio, launched as `uv --directory /opt/mcp/erp_connector run erp-connector`
+  with `ERP_API_TOKEN` passed through and `initTimeout: 30000`
 
-If you'd like to help translate LibreChat into your language, we'd love your contribution! Improving our translations not only makes LibreChat more accessible to users around the world but also enhances the overall user experience. Please check out our [Translation Guide](https://www.librechat.ai/docs/translation).
+**`docker-compose.override.yml`** — container wiring for the above:
+- Mounts `librechat.yaml` read-only into the container
+- Bind-mounts the host `erp_connector` repository to `/opt/mcp/erp_connector`
+- Passes `ERP_API_TOKEN` and the `uv` cache/venv paths
+- Sets `SCHEDULES_SINGLE_PROCESS=true`, which asserts this deployment runs exactly one replica.
+  Scheduled and event-driven agent runs need either that assertion or a shared Redis stream store
+  (`USE_REDIS_STREAMS=true`); without one of the two they refuse to run.
+
+So the current pattern is: **new capability arrives as configuration plus a mounted MCP server, not
+as a code change.** Prefer that path.
 
 ---
 
-## 💖 This project exists in its current state thanks to all the people who contribute
+## Prerequisites
 
-<a href="https://github.com/LibreChat-AI/LibreChat/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=LibreChat-AI/LibreChat" />
-</a>
+- Node 24.22.3 and npm 11.13.0
+- MongoDB (required)
+- Docker and Docker Compose, for the container paths below
+- Optional: MeiliSearch (full-text search), Redis (cache, resumable streams, rate limits), the RAG
+  API plus pgvector (file retrieval)
 
 ---
 
-## 🎉 Special Thanks
+## Development setup
 
-We thank [Locize](https://locize.com) for their translation management tools that support multiple languages in LibreChat.
+```bash
+# 1. Install dependencies
+npm ci
 
-<p align="center">
-  <a href="https://locize.com" target="_blank" rel="noopener noreferrer">
-    <img src="https://github.com/user-attachments/assets/d6b70894-6064-475e-bb65-92a9e23e0077" alt="Locize Logo" height="50">
-  </a>
-</p>
+# 2. Create the environment file and fill it in
+cp .env.example .env
+
+# 3. Build the workspace packages (required before the client can run)
+npm run build:packages
+
+# 4. Terminal A — backend with nodemon on http://localhost:3080
+npm run backend:dev
+
+# 5. Terminal B — Vite dev server on http://localhost:3090
+npm run frontend:dev
+```
+
+The Vite dev server proxies `/api` and `/oauth` to the backend, so open **http://localhost:3090**
+while developing. `HOST` and `PORT` in `.env` set the backend address (default `localhost:3080`);
+`BACKEND_PORT` overrides the proxy target only.
+
+For a production-like run from source:
+
+```bash
+npm run frontend   # builds every package and the client bundle
+npm run backend    # serves the built client and the API from PORT (3080)
+```
+
+Useful variants: `npm run backend:dev:redis:single` (local Redis on 6379, with
+`npm run redis:single` to start it), `npm run backend:inspect` (Node inspector),
+`npm run update:local` (reinstall and rebuild after pulling).
+
+### Health endpoints
+
+`GET /health`, `GET /livez`, and `GET /readyz` (readiness also checks Redis when it is enabled).
+
+### Verifying a change
+
+```bash
+npm run sort-imports -- <paths you touched>
+npm run typecheck -w <workspace you changed>
+npm run test:api        # or test:client / test:packages:*
+npm run lint
+npm run static-checks
+```
+
+**A green build is not a typecheck.** `packages/api`, `client`, `packages/chat` and
+`packages/data-schemas` build with `tsdown`, which emits without checking types — run the
+workspace typecheck yourself. The pre-commit and pre-push hooks run these same checks.
+
+End-to-end tests: `npm run e2e:mock` (mocked providers) or `npm run e2e` (live). Performance gate
+for startup, auth, config, file and message-loading changes: `npm run lighthouse`.
+
+---
+
+## Running with Docker
+
+```bash
+cp .env.example .env            # fill in secrets
+docker compose up -d
+```
+
+`docker-compose.yml` brings up six services, and `docker-compose.override.yml` is merged on top
+automatically:
+
+| Service | Image | Notes |
+|---|---|---|
+| `api` | `librechat-dev:latest` | Publishes `${PORT}`; binds `.env`, `images/`, `uploads/`, `logs/`, `skill/` |
+| `admin-panel` | `librechat-admin-panel:latest` | Port `${ADMIN_PANEL_PORT:-3000}`; needs `ADMIN_PANEL_SESSION_SECRET` |
+| `mongodb` | `mongo:8.0.20` | Data in `./data-node`, started with `--noauth` |
+| `meilisearch` | `getmeili/meilisearch:v1.35.1` | Data in `./meili_data_v1.35.1` |
+| `vectordb` | `pgvector:0.8.0-pg15` | Postgres for RAG embeddings |
+| `rag_api` | `librechat-rag-api-dev-lite:latest` | Reads `.env` directly |
+
+Never edit `docker-compose.yml`; put changes in `docker-compose.override.yml`
+(`docker-compose.override.yml.example` has patterns, including how to build the image locally).
+
+To run the image built from this source instead of the published one, add to the override file:
+
+```yaml
+services:
+  api:
+    image: librechat
+    build:
+      context: .
+      target: node
+```
+
+`Dockerfile` builds a single image (Node 24 alpine, `npm run frontend`, then `CMD npm run backend`,
+`EXPOSE 3080`). `Dockerfile.multi` splits the build into per-package stages and separate
+`client-build` / `api-build` targets, which is what the deployment compose file uses.
+
+---
+
+## Deployment
+
+### Compose behind Nginx
+
+```bash
+npm run start:deployed    # docker compose -f ./deploy-compose.yml up -d
+npm run stop:deployed
+```
+
+`deploy-compose.yml` differs from the development stack: the API is only `expose`d rather than
+published, a `LibreChat-NGINX` service terminates traffic, `NODE_ENV=production` and
+`TRUST_PROXY=1` are set, and `librechat.yaml` is bind-mounted into the container. Update a deployed
+checkout with `npm run update:deployed` (or `npm run rebase:deployed`).
+
+### Kubernetes
+
+A Helm chart is in [`helm/librechat`](helm/librechat) (chart 3.2.3) with `values.yaml`, examples and
+[`DNS_CONFIGURATION.md`](helm/librechat/DNS_CONFIGURATION.md). There is a second chart for the RAG
+API in [`helm/librechat-rag-api`](helm/librechat-rag-api).
+
+### Before going to production
+
+- Set `CREDS_KEY` (64 hex chars) and `CREDS_IV` (32 hex chars) explicitly. If they are unset they
+  are generated into a temporary credential file, and a restart that loses it makes stored
+  credentials unreadable. Startup refuses a wrong-length value rather than failing later.
+- Set `JWT_SECRET` and `JWT_REFRESH_SECRET`.
+- Set `DOMAIN_CLIENT` and `DOMAIN_SERVER` to the public URL.
+- Set `TRUST_PROXY=1` when running behind a reverse proxy.
+- Decide on `ALLOW_REGISTRATION`; create the first accounts with the CLI scripts below.
+- Enable search with `SEARCH=true` plus a unique `MEILI_MASTER_KEY`.
+- For more than one replica, enable `USE_REDIS=true` / `USE_REDIS_STREAMS=true` and remove
+  `SCHEDULES_SINGLE_PROCESS`.
+
+---
+
+## Configuration
+
+Two layers, both gitignored:
+
+| File | Purpose |
+|---|---|
+| `.env` | Secrets and infrastructure: ports, `MONGO_URI`, provider API keys, `JWT_*`, `CREDS_*`, Redis, MeiliSearch, OAuth, telemetry. `.env.example` documents every key. |
+| `librechat.yaml` | Product behavior: endpoints, models, MCP servers, interface toggles, rate limits. Validated by `configSchema` in `packages/data-provider/src/config.ts`; `librechat.example.yaml` is the reference. |
+
+The rule for new behavior: **a new limit, timeout, toggle or capability gets a field on
+`configSchema` so it can be set in `librechat.yaml`**, with a default that reproduces today's
+behavior. Hard-coded constants and env-only switches need a reason.
+
+### Operational CLI scripts
+
+```bash
+npm run create-user          # also: invite-user, list-users, reset-password, ban-user, delete-user
+npm run add-balance          # also: set-balance, list-balances, user-stats
+npm run update-banner        # also: delete-banner
+npm run flush-cache
+npm run reset-meili-sync
+```
+
+Data migrations live in `config/` and all support `--dry-run`, for example
+`npm run migrate:agent-permissions:dry-run`.
+
+---
+
+## Customizing this fork
+
+Upstream keeps being merged, so **how little upstream code a change touches is the measure of its
+quality.** The full policy is in [`CLAUDE.md`](CLAUDE.md); the short version:
+
+1. **Configuration first.** If `librechat.yaml` plus an MCP server can do it, do not change code.
+2. **Add new files; avoid editing existing ones.** Aim for a one-line call site in an upstream file.
+   Rewriting an existing file means conflicts on every upstream merge.
+3. **Put backend behavior in `packages/api/src/<domain>/` (TypeScript), never in `api/`.** `api/` is
+   wiring only — requires, route registration and the call into the TypeScript module.
+   `api/server/services/MCPRequestContext.js` is the shape.
+4. Database contracts belong to `packages/data-schemas`; types shared by frontend and backend belong
+   to `packages/data-provider`; new frontend features go in `client/src/components/<feature>/`.
+5. **Do not edit the technical rules in `AGENTS.md`** — those are upstream's. Fork rules go in
+   `CLAUDE.md`.
+6. When a module or directory is added, update `ARCHITECTURE.md` in the same change.
+
+Hard constraints that are enforced by ESLint or the static checks, and will fail CI:
+`Model.bulkWrite()` and `Model.collection.*` are banned (they bypass tenant isolation); raw
+exceptions must never reach a client; no hard-coded colors or raw palette utilities; no Radix
+`DropdownMenu` for action menus; only the English keys in
+`client/src/locales/en/translation.json` are edited; no two paths in one directory differing only by
+case; `packages/chat` never imports the app. `CLAUDE.md` lists all of them with the reasoning.
+
+### Syncing from upstream
+
+No `upstream` remote is registered yet, and `main` is the only branch here:
+
+```bash
+git remote add upstream https://github.com/LibreChat-AI/LibreChat.git
+git fetch upstream
+git merge upstream/main        # review conflicts in files this fork has touched
+npm run update:local           # reinstall and rebuild
+```
+
+Upstream's `dev` / `canary` branch workflow described in `AGENTS.md` does not apply to this fork.
+
+---
+
+## Documentation map
+
+| File | Contents |
+|---|---|
+| [`CLAUDE.md`](CLAUDE.md) | This fork's working rules: commands, hard prohibitions, per-change workflow, customization policy |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Structure, core modules, request and data flow, dependency graph |
+| [`AGENTS.md`](AGENTS.md) | Upstream technical guidance: failure contracts, tenant isolation, style, testing, verification |
+| [`CONTEXT.md`](CONTEXT.md) | Domain glossary for the agent runtime |
+| [`docs/`](docs/) | Per-feature design and API docs (`docs/kr/` holds the Korean translations) |
+| [`UPGRADING.md`](UPGRADING.md) | Upgrade notes |
+| [`librechat.example.yaml`](librechat.example.yaml) | Every `librechat.yaml` option |
+| [`.env.example`](.env.example) | Every environment variable |
+
+Upstream documentation: [librechat.ai/docs](https://www.librechat.ai/docs) ·
+[changelog](https://www.librechat.ai/changelog)
+
+## License
+
+ISC, as in upstream LibreChat. See [`LICENSE`](LICENSE).
