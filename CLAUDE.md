@@ -35,13 +35,22 @@ alongside this app and manages `librechat.yaml`-equivalent config and role/group
 through its own web UI. **Its source is not in this repository.** The local clone used for this
 fork's work on it is at `/Users/jeahyungchung/Project/claude_code/boranet-admin-panel`.
 
+**Access to that local clone is read-only — never edit its source.** This holds even when a bug
+there is actively blocking something, including verifying a change from this repo end-to-end
+(e.g. running its dev server to test against this app's API). Reading it to understand how it
+consumes this app's API, or to diagnose a bug precisely enough to describe the fix, is fine and
+expected; writing to any file under it is not, no matter how small the fix or how urgent the
+blocker.
+
 When a requirement here needs a change to the Admin Panel's own source — a new page, a new form,
-anything that only exists in that separate codebase — do not attempt to edit it from this repo.
-Instead, write a dated requirements handoff doc as a new file under
+a bug fix, anything that only exists in that separate codebase — write a dated requirements
+handoff doc instead, as a new file under
 `/Users/jeahyungchung/Project/claude_code/boranet-admin-panel/docs/frontend_requests/`, named
-`YYYY-MM-DD-<short-description>.md`. Cover: the requirement, the API contract on this app's side
-it should call, and any dependency this app still needs to ship first (API routes this app has
-not built yet, for instance). Whoever works that project picks the file up from there.
+`YYYY-MM-DD-<short-description>.md`. Cover: the requirement (or the bug, with how to reproduce
+it), the fix if one was worked out while diagnosing (exact file, exact change), the API contract
+on this app's side it should call, and any dependency this app still needs to ship first (API
+routes this app has not built yet, for instance). Whoever works that project picks the file up
+from there and applies it there.
 
 ## Commands
 

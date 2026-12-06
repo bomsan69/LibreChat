@@ -43,3 +43,6 @@
 - `client/src/components/Nav/Settings/registry.tsx` — `changePassword` 항목 등록
 - `client/src/locales/en/translation.json` — 관련 번역 키 18개 추가
 - `packages/api/src/auth/passwordChange.spec.ts`, `client/.../__tests__/ChangePassword.spec.tsx` 신규 테스트 추가
+
+### Admin Panel 읽기 전용 규칙 명시
+- `CLAUDE.md` / `docs/kr/KR_CLAUDE.md` — `boranet-admin-panel` 로컬 클론은 읽기 전용이며 절대 수정하지 않는다는 규칙 추가. 검증이 막혀도 예외 없음. 필요한 수정은 `docs/frontend_requests/`에 요구사항(버그 재현 방법 + 알아낸 수정 방법 포함)으로만 작성하도록 명문화. Playwright 검증 중 그쪽 코드(`Transport.tsx`/`Editor.tsx`)를 직접 고쳤다가 되돌리고 요구사항 문서로 남긴 사건이 계기
