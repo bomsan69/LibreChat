@@ -1,5 +1,13 @@
 # Job Logs
 
+## 2026-12-07
+
+### Ubuntu 서버 배포 + ERP MCP musl 버그 수정
+- `/home/ai/docker/boranet_LibreChat`, `/home/ai/docker/boranet-admin-panel`로 소스 빌드 배포 (deploy-compose.yml + override, nginx 생략, Cloudflare Tunnel이 TLS 처리)
+- 배포 중 ERP MCP 서버가 안 뜨는 문제 발견·해결: uv가 받는 "musl" CPython 빌드가 `EXTENSION_SUFFIXES`에 `linux-gnu`를 잘못 보고해서 musllinux wheel(`pydantic-core`)의 `.so`를 못 찾고 동명의 스텁 전용 네임스페이스 패키지로 폴백하는 버그를 재현·확인
+- `Dockerfile.multi` 수정 — `api-build` 스테이지에 Alpine 네이티브 `python3` 설치 + `ENV UV_PYTHON=/usr/bin/python3`로 모든 MCP 서버의 `uv run`이 올바른 인터프리터를 쓰도록 고정
+- 서버에서 즉시 확인: ERP MCP 46개 도구 정상 로드
+
 ## 2026-12-06
 
 ### 프로젝트 문서 체계 구축

@@ -112,6 +112,15 @@ RUN mkdir -p /app/data && chmod 1777 /app/data
 # Add `uv` for extended MCP support
 COPY --from=ghcr.io/astral-sh/uv:0.6.13 /uv /uvx /bin/
 RUN uv --version
+# uv's own downloadable "musl" CPython builds report `linux-gnu` in their own
+# EXTENSION_SUFFIXES (a python-build-standalone packaging bug), so a musllinux
+# wheel's compiled extension (e.g. pydantic-core, pulled in by an MCP server's
+# Python dependencies) is never recognized and the import silently falls back
+# to an unrelated same-named stub-only namespace package. Alpine's own python3
+# reports the suffix correctly, so `uv run` is pinned to it for every MCP
+# server this image spawns.
+RUN apk add --no-cache python3
+ENV UV_PYTHON=/usr/bin/python3
 WORKDIR /app
 # Install only production deps
 RUN attempt=1; \
