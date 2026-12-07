@@ -24,8 +24,30 @@
 
 - **LibreChat v0.8.9 포크**. origin은 `git@github.com:bomsan69/LibreChat.git`, 원본은 `LibreChat-AI/LibreChat`.
 - 목적은 **사내 커스터마이징**이다. upstream을 계속 따라가야 하므로 **변경 범위를 최소화**하는 것이 최우선 제약이다.
-- 현재 포크 고유 코드는 없다(`boranet` 문자열이 코드·설정·문서 어디에도 없음). 로컬 브랜치는 `main` 하나뿐이고 upstream remote는 등록되어 있지 않다.
+- 현재 포크 고유 애플리케이션 코드는 없다(`api/`·`client/`·`packages/`에 `boranet` 문자열 없음). upstream remote는 등록되어 있지 않다.
 - 상세한 코딩 규칙 전문은 `AGENTS.md`에 있다. 이 파일은 그 중 **매 작업에서 반드시 지켜야 하는 것**만 추린 것이다.
+
+## 관련 프로젝트: Admin Panel
+
+별도 프로젝트인 **LibreChat Admin Panel**(`https://github.com/LibreChat-AI/admin-panel`;
+Docker 이미지 `registry.librechat.ai/librechat-ai/librechat-admin-panel`로 배포됨)이 이 앱과 함께
+떠서 `librechat.yaml`에 해당하는 설정과 role/group 권한을 자체 웹 UI로 관리한다. **이 소스코드는
+이 저장소에 없다.** 이 포크 작업용 로컬 클론 위치는
+`/Users/jeahyungchung/Project/claude_code/boranet-admin-panel`이다.
+
+**이 로컬 클론에 대한 접근 권한은 읽기 전용이다 — 소스를 절대 수정하지 않는다.** 그곳의 버그가
+지금 당장 뭔가를 막고 있어도(예: 이 저장소의 변경을 끝까지 검증하려고 그 dev 서버를 띄웠는데
+버그 때문에 안 뜨는 경우) 마찬가지다. 이 앱의 API를 어떻게 소비하는지 이해하거나, 수정 방법을
+정확히 설명할 수 있을 만큼 버그를 진단하려고 **읽는 것**은 괜찮고 권장된다. 하지만 그 아래 어떤
+파일이든 **쓰는 것**은, 수정이 얼마나 작든 상황이 얼마나 급하든 안 된다.
+
+이곳(boranet_LibreChat)에서 생긴 요구사항을 해결하는 데 Admin Panel 자체의 소스 수정이 필요하면
+— 새 페이지, 새 폼, 버그 수정처럼 그 별도 코드베이스에만 존재하는 것 — 여기서 직접 고치지 말고
+대신 요구사항 인수 문서를 작성한다. `/Users/jeahyungchung/Project/claude_code/boranet-admin-panel/docs/frontend_requests/`
+아래에 `YYYY-MM-DD-<짧은설명>.md` 이름으로 새로 만든다. 요구사항(또는 버그와 재현 방법),
+진단하면서 알아낸 수정 방법(정확한 파일, 정확한 변경 내용), 이 앱 쪽에서 호출해야 할 API 계약,
+이 앱이 아직 구현하지 못해 먼저 끝내야 할 선행 작업(예: 아직 없는 API 라우트)을 적는다. 그
+프로젝트를 담당하는 쪽이 이 문서를 가져가 그 저장소에 직접 적용한다.
 
 ## 명령어
 

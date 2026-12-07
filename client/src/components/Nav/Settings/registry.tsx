@@ -37,6 +37,7 @@ import { sessionRailAutoOpen } from '~/components/Chat/Session/state';
 import FontSizeSelector from '../SettingsTabs/Chat/FontSizeSelector';
 import ChatTitleInTab from '../SettingsTabs/General/ChatTitleInTab';
 import SidebarContent from '../SettingsTabs/General/SidebarContent';
+import ChangePassword from '../SettingsTabs/Account/ChangePassword';
 import DuringRunAction from '../SettingsTabs/Chat/DuringRunAction';
 import SidebarLabels from '../SettingsTabs/General/SidebarLabels';
 import DeleteAccount from '../SettingsTabs/Account/DeleteAccount';
@@ -825,6 +826,15 @@ export const registry: SettingEntry[] = [
     Component: ChangeEmail,
   },
   // Account · Security
+  {
+    id: 'changePassword',
+    tab: ACCOUNT,
+    section: 'security',
+    labelKey: 'com_ui_settings_label_change_password',
+    keywords: ['password', 'security', 'account'],
+    show: (ctx) => ctx.isLocalProvider,
+    Component: ChangePassword,
+  },
   {
     id: 'twoFactor',
     tab: ACCOUNT,

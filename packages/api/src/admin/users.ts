@@ -65,6 +65,14 @@ export interface AdminErasureContext {
   checkpointer?: TCheckpointerConfig;
 }
 
+/** Return shape of `AuthService.registerUser`, which this module reuses so a user created by
+ * an admin hashes its password and is validated exactly like a self-registered one. */
+export interface RegisterUserResult {
+  status: number;
+  message: string;
+  userCreated?: boolean;
+}
+
 export interface AdminUsersDeps {
   findUsers: (
     searchCriteria: FilterQuery<IUser>,
@@ -72,6 +80,17 @@ export interface AdminUsersDeps {
     options?: { limit?: number; offset?: number; sort?: Record<string, 1 | -1> },
   ) => Promise<IUser[]>;
   countUsers: (filter?: FilterQuery<IUser>) => Promise<number>;
+  /** `AuthService.registerUser`, injected so this package stays free of the CJS auth service. */
+  registerUser: (
+    user: {
+      email: string;
+      password: string;
+      confirm_password: string;
+      name: string;
+      username?: string;
+    },
+    additionalData?: { role?: string; emailVerified?: boolean },
+  ) => Promise<RegisterUserResult>;
   beginAgentTriggerUserDeletion: (
     userId: string,
     startedAt: Date,
@@ -136,11 +155,13 @@ export interface AdminUsersDeps {
 export function createAdminUsersHandlers(deps: AdminUsersDeps): {
   listUsers: (req: ServerRequest, res: Response) => Promise<Response>;
   searchUsers: (req: ServerRequest, res: Response) => Promise<Response>;
+  createUser: (req: ServerRequest, res: Response) => Promise<Response>;
   deleteUser: (req: ServerRequest, res: Response) => Promise<Response>;
 } {
   const {
     findUsers,
     countUsers,
+    registerUser,
     beginAgentTriggerUserDeletion,
     isAgentTriggerUserDeletionOwner,
     cancelAgentTriggerUserDeletion,
@@ -235,6 +256,76 @@ export function createAdminUsersHandlers(deps: AdminUsersDeps): {
     } catch (error) {
       logger.error('[adminUsers] searchUsers error:', error);
       return res.status(500).json({ error: 'Failed to search users' });
+    }
+  }
+
+  async function createUserHandler(req: ServerRequest, res: Response) {
+    try {
+      const body = req.body as {
+        email?: string;
+        password?: string;
+        name?: string;
+        username?: string;
+        role?: string;
+      };
+      const email = typeof body.email === 'string' ? body.email.trim() : '';
+      const password = typeof body.password === 'string' ? body.password : '';
+      const name = typeof body.name === 'string' ? body.name.trim() : '';
+      const username = typeof body.username === 'string' ? body.username.trim() : '';
+
+      if (!email) {
+        return res.status(400).json({ error: 'email is required' });
+      }
+      if (!password) {
+        return res.status(400).json({ error: 'password is required' });
+      }
+      if (!name) {
+        return res.status(400).json({ error: 'name is required' });
+      }
+      if (body.role != null && body.role !== SystemRoles.ADMIN && body.role !== SystemRoles.USER) {
+        return res.status(400).json({ error: 'role must be ADMIN or USER' });
+      }
+      const role = body.role === SystemRoles.ADMIN ? SystemRoles.ADMIN : SystemRoles.USER;
+
+      /** Trusted creation: no verification email, so the account is usable immediately. */
+      const result = await registerUser(
+        { email, password, confirm_password: password, name, username },
+        { role, emailVerified: true },
+      );
+
+      if (!result.userCreated) {
+        if (result.status === 200) {
+          return res.status(409).json({ error: 'A user with that email already exists' });
+        }
+        let status = 500;
+        if (result.status === 403) {
+          status = 403;
+        } else if (result.status === 404) {
+          status = 400;
+        }
+        return res.status(status).json({ error: result.message });
+      }
+
+      const [created] = await findUsers({ email }, USER_LIST_FIELDS, { limit: 1 });
+      if (!created) {
+        logger.error('[adminUsers] createUser: created but not found on read-back:', email);
+        return res.status(500).json({ error: 'User was created but could not be read back' });
+      }
+
+      return res.status(201).json({
+        id: created._id?.toString() ?? '',
+        name: created.name ?? '',
+        username: created.username ?? '',
+        email: created.email ?? '',
+        avatar: created.avatar ?? '',
+        role: created.role ?? SystemRoles.USER,
+        provider: created.provider ?? 'local',
+        createdAt: created.createdAt?.toISOString(),
+        updatedAt: created.updatedAt?.toISOString(),
+      });
+    } catch (error) {
+      logger.error('[adminUsers] createUser error:', error);
+      return res.status(500).json({ error: 'Failed to create user' });
     }
   }
 
@@ -412,6 +503,7 @@ export function createAdminUsersHandlers(deps: AdminUsersDeps): {
   return {
     listUsers: listUsersHandler,
     searchUsers: searchUsersHandler,
+    createUser: createUserHandler,
     deleteUser: deleteUserHandler,
   };
 }

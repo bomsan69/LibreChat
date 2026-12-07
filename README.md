@@ -48,7 +48,10 @@ Both files below are **gitignored**, so they are per-machine and not shared thro
 Keep a copy of them somewhere your team can restore from, and keep the API keys out of commits.
 
 **`librechat.yaml`** — runtime configuration:
-- A custom OpenAI-compatible endpoint named `Qwen3.6` (`baseURL` + `apiKey`, `models.fetch: true`)
+- A custom OpenAI-compatible endpoint named `Qwen3.6` (`baseURL` + `apiKey`,
+  `models.default: ["qwen3.8-27b-awq"]`, no `models.fetch`)
+- A `modelSpecs.list` entry (`default: true`) that pins new chats to that one model — see
+  "Locking the deployment to a single model" below
 - An `erp` MCP server over stdio, launched as `uv --directory /opt/mcp/erp_connector run erp-connector`
   with `ERP_API_TOKEN` passed through and `initTimeout: 30000`
 
@@ -62,6 +65,42 @@ Keep a copy of them somewhere your team can restore from, and keep the API keys 
 
 So the current pattern is: **new capability arrives as configuration plus a mounted MCP server, not
 as a code change.** Prefer that path.
+
+### Locking the deployment to a single model
+
+**Applied in this deployment.** Config-only, no code change; reverting is a one-line edit in
+each file below. The deployment offers nothing but the self-hosted `qwen3.8-27b-awq` model, and
+every new chat starts on it without the user picking anything:
+
+- In `librechat.yaml`, the `Qwen3.6` endpoint has no `models.fetch` — only
+  `models.default: ["qwen3.8-27b-awq"]`. The model picker lists exactly that one model; there is
+  no free-text entry a user could type another model name into.
+- In `.env`, `ENDPOINTS=agents` hides the built-in OpenAI/Anthropic/Google/Assistants endpoints
+  (enabled by default via `OPENAI_API_KEY=user_provided` and similar) from the endpoint picker
+  entirely. Custom endpoints such as `Qwen3.6` are always shown regardless of this list. `agents`
+  stays in the list — this fork's ERP MCP tooling runs through the Agents endpoint, so removing
+  it would take the ERP integration down with it.
+- In `librechat.yaml`, a `modelSpecs.list` entry pins `Qwen3.6`/`qwen3.8-27b-awq` as the hard
+  default (`default: true`) so a brand-new chat starts on it with no selection step:
+  ```yaml
+  modelSpecs:
+    list:
+      - name: "qwen-default"
+        label: "Qwen3.6"
+        default: true
+        preset:
+          endpoint: "Qwen3.6"
+          model: "qwen3.8-27b-awq"
+  ```
+  The model-picker button still renders (it shows "Qwen3.6", already selected), but its dropdown
+  has nothing else to offer — there is no other model or endpoint for it to switch to.
+  **Known limitation, confirmed by reproducing it:** adding `interface.modelSelect: false` to
+  fully hide that button, combined with `showInMenu: false` on the spec to keep it out of the
+  startup config entirely, breaks new chats outright (`Unable to load this chat's model or
+  agent`) — the client's new-chat default-resolution path reads the same filtered,
+  spec-list that feeds the picker, so a spec hidden that way is invisible to both at once.
+  Fully removing the button while keeping chats working would need a client-side code change,
+  not just config.
 
 ---
 

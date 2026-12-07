@@ -99,6 +99,18 @@ export function createEmailChangeLimiter(deps: Dependencies): RateLimitRequestHa
   });
 }
 
+export function createPasswordChangeLimiter(deps: Dependencies): RateLimitRequestHandler {
+  const { env } = deps;
+  return createLimiter(deps, {
+    namespace: 'password_change_limiter',
+    window: env.PASSWORD_CHANGE_USER_WINDOW ?? 15,
+    max: env.PASSWORD_CHANGE_USER_MAX ?? 5,
+    type: ViolationTypes.RESET_PASSWORD_LIMIT,
+    score: env.PASSWORD_CHANGE_VIOLATION_SCORE,
+    key: (req) => (req as Request & { user?: { id?: string } }).user?.id ?? deps.removePorts(req),
+  });
+}
+
 export function createEmailChangeSubmissionLimiter(deps: Dependencies): RateLimitRequestHandler {
   const { env } = deps;
   return createLimiter(deps, {

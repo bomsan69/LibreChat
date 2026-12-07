@@ -50,7 +50,10 @@ npm workspaces + Turborepo 모노레포 구조다:
 팀이 복구할 수 있는 곳에 사본을 두되, API 키는 커밋에 들어가지 않게 하라.
 
 **`librechat.yaml`** — 런타임 설정:
-- `Qwen3.6`이라는 이름의 커스텀 OpenAI 호환 엔드포인트 (`baseURL` + `apiKey`, `models.fetch: true`)
+- `Qwen3.6`이라는 이름의 커스텀 OpenAI 호환 엔드포인트 (`baseURL` + `apiKey`,
+  `models.default: ["qwen3.8-27b-awq"]`, `models.fetch` 없음)
+- `modelSpecs.list` 항목(`default: true`) — 새 채팅을 이 모델 하나로 고정한다. 아래 "모델 하나로
+  고정하기" 참고
 - stdio로 동작하는 `erp` MCP 서버. `uv --directory /opt/mcp/erp_connector run erp-connector`로 실행되고
   `ERP_API_TOKEN`을 전달하며 `initTimeout: 30000`
 
@@ -64,6 +67,41 @@ npm workspaces + Turborepo 모노레포 구조다:
 
 즉 현재 패턴은 **새 기능이 코드 변경이 아니라 설정 + 마운트된 MCP 서버로 들어온다**는 것이다.
 그 경로를 우선하라.
+
+### 모델 하나로 고정하기
+
+**이 배포에 실제로 적용되어 있다.** 전부 설정만으로 가능하고(코드 변경 없음), 되돌리는 것도 각
+파일에서 한 줄씩만 고치면 된다. 이 배포는 셀프호스팅 모델 `qwen3.8-27b-awq` 하나만 제공하고, 새
+채팅은 사용자가 아무것도 고르지 않아도 그 모델로 시작된다.
+
+- `librechat.yaml`의 `Qwen3.6` 엔드포인트에는 `models.fetch`가 없고
+  `models.default: ["qwen3.8-27b-awq"]`만 있다. 모델 선택 목록에 이 모델 하나만 표시되고, 다른
+  모델명을 직접 입력할 수 있는 자유 입력 칸도 없다.
+- `.env`의 `ENDPOINTS=agents`가 기본으로 켜져 있는 내장 엔드포인트(OpenAI/Anthropic/Google/Assistants,
+  `OPENAI_API_KEY=user_provided` 등으로 활성화됨)를 엔드포인트 선택 목록에서 완전히 숨긴다.
+  `Qwen3.6` 같은 커스텀 엔드포인트는 이 목록과 무관하게 항상 노출된다. `agents`는 목록에 남겨
+  둬야 한다 — 이 포크의 ERP MCP 기능이 Agents 엔드포인트를 통해 동작하므로, 빼면 ERP 연동까지
+  같이 죽는다.
+- `librechat.yaml`의 `modelSpecs.list` 항목이 `Qwen3.6`/`qwen3.8-27b-awq`를 하드 디폴트
+  (`default: true`)로 고정해서, 새 채팅이 선택 과정 없이 바로 그 모델로 시작된다:
+  ```yaml
+  modelSpecs:
+    list:
+      - name: "qwen-default"
+        label: "Qwen3.6"
+        default: true
+        preset:
+          endpoint: "Qwen3.6"
+          model: "qwen3.8-27b-awq"
+  ```
+  모델 선택 버튼 자체는 여전히 보인다("Qwen3.6"이 이미 선택된 채로 표시됨). 다만 그 드롭다운을
+  열어도 전환할 수 있는 다른 모델·엔드포인트가 전혀 없다.
+  **알려진 한계(직접 재현해서 확인함):** 이 버튼을 완전히 숨기려고 `interface.modelSelect: false`를
+  추가하고, 동시에 spec을 시작 설정에서 아예 빼려고 `showInMenu: false`까지 더하면 **새 채팅이
+  통째로 깨진다**("Unable to load this chat's model or agent"). 버튼을 채우는 것과 새 채팅의
+  기본값을 결정하는 것이 클라이언트에서 같은(숨김 필터가 적용된) spec 목록을 참조하기 때문에,
+  그렇게 숨긴 spec은 둘 다에서 동시에 보이지 않게 된다. 채팅을 정상 동작시키면서 버튼까지 완전히
+  없애려면 설정만으로는 안 되고 클라이언트 코드 수정이 필요하다.
 
 ---
 
