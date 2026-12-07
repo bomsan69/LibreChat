@@ -46,3 +46,9 @@
 
 ### Admin Panel 읽기 전용 규칙 명시
 - `CLAUDE.md` / `docs/kr/KR_CLAUDE.md` — `boranet-admin-panel` 로컬 클론은 읽기 전용이며 절대 수정하지 않는다는 규칙 추가. 검증이 막혀도 예외 없음. 필요한 수정은 `docs/frontend_requests/`에 요구사항(버그 재현 방법 + 알아낸 수정 방법 포함)으로만 작성하도록 명문화. Playwright 검증 중 그쪽 코드(`Transport.tsx`/`Editor.tsx`)를 직접 고쳤다가 되돌리고 요구사항 문서로 남긴 사건이 계기
+
+### 모델 하나로 고정하기 — 실제 적용 및 문서 갱신
+- `librechat.yaml`(gitignored) — Qwen3.6 엔드포인트 `models.fetch: true` 제거, `modelSpecs.list`에 `default: true`로 qwen3.8-27b-awq를 하드 디폴트로 지정
+- `.env`(gitignored) — `ENDPOINTS=agents` 적용 (내장 OpenAI/Anthropic/Google/Assistants 숨김, ERP MCP용 agents는 유지)
+- `interface.modelSelect: false` + `showInMenu: false` 조합은 새 채팅이 통째로 깨지는 걸 직접 재현해서 확인 (클라이언트가 숨김 필터링된 같은 spec 목록을 기본값 해석에도 사용하기 때문) — 채택 안 함
+- `README.md` / `docs/kr/KR_README.md` — 실제 적용된 방법과 위 한계를 정확하게 재기술
