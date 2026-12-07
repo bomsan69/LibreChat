@@ -224,6 +224,37 @@ published, a `LibreChat-NGINX` service terminates traffic, `NODE_ENV=production`
 `TRUST_PROXY=1` are set, and `librechat.yaml` is bind-mounted into the container. Update a deployed
 checkout with `npm run update:deployed` (or `npm run rebase:deployed`).
 
+### This fork's deployment: Cloudflare Tunnel, no nginx
+
+This deployment skips the `client` (nginx) service from `deploy-compose.yml` entirely. A
+Cloudflare Tunnel (Zero Trust), set up separately outside Docker Compose, terminates public TLS
+at Cloudflare's edge and forwards `https://boranet.aifreechatbot.com` to plain HTTP on
+`localhost:3000` on the server — nginx's own TLS and domain routing would be redundant. Only the
+chat frontend is public; the Admin Panel is bound to `127.0.0.1` and reached only from the server
+itself (`ssh -L 3001:localhost:3001 <user>@<server>`, then `http://localhost:3001` locally).
+
+Both images are **built from source** on the server, not the published registry images — this
+fork's admin user-creation and password-change endpoints, and the Admin Panel's matching UI, only
+exist in each project's own checkout:
+
+1. On the server, check out this repo and the separate
+   [`boranet-admin-panel`](https://github.com/bomsan69/admin-panel) repo (a fork of
+   [`LibreChat-AI/admin-panel`](https://github.com/LibreChat-AI/admin-panel)) side by side.
+2. In this repo, create `.env` (from `.env.example`, with production secrets — do not copy a dev
+   `.env`) and `librechat.yaml` (same content as the development copy: the `Qwen3.6` endpoint, the
+   `modelSpecs` default, the `erp` MCP server). Before exposing this to the internet, set
+   `ALLOW_REGISTRATION=false` in `.env` — self-service sign-up should stay off for an internet-facing
+   instance with admin-only account creation.
+3. Copy [`deploy-compose.override.yml.example`](deploy-compose.override.yml.example) to
+   `deploy-compose.override.yml` (gitignored) and fill in the two marked paths (where
+   `erp_connector` and `boranet-admin-panel` are checked out on this server).
+4. Start only the services this deployment needs, by name — leaving `client` out is what skips
+   nginx:
+   ```bash
+   docker compose -f deploy-compose.yml -f deploy-compose.override.yml \
+     up -d --build api admin-panel mongodb meilisearch vectordb rag_api
+   ```
+
 ### Kubernetes
 
 A Helm chart is in [`helm/librechat`](helm/librechat) (chart 3.2.3) with `values.yaml`, examples and

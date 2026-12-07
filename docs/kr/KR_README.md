@@ -222,6 +222,36 @@ npm run stop:deployed
 `librechat.yaml`이 컨테이너에 바인드 마운트된다. 배포된 체크아웃은
 `npm run update:deployed`(또는 `npm run rebase:deployed`)로 갱신한다.
 
+### 이 포크의 배포 방식: Cloudflare Tunnel, nginx 없음
+
+이 배포는 `deploy-compose.yml`의 `client`(nginx) 서비스를 완전히 건너뛴다. Docker Compose 바깥에서
+별도로 구성한 Cloudflare Tunnel(Zero Trust)이 Cloudflare 엣지에서 공개 TLS를 종료하고
+`https://boranet.aifreechatbot.com`을 서버의 `localhost:3000` 평문 HTTP로 전달한다 — nginx 자체의
+TLS·도메인 라우팅은 중복이 된다. 채팅 프론트엔드만 공개되고, Admin Panel은 `127.0.0.1`에만
+바인딩되어 서버 자신에서만 접속 가능하다(`ssh -L 3001:localhost:3001 <user>@<server>` 후 로컬에서
+`http://localhost:3001`).
+
+두 이미지 모두 **소스에서 빌드**한다(공개 레지스트리 이미지가 아님) — 이 포크의 관리자 사용자
+생성·비밀번호 변경 API와, Admin Panel 쪽의 대응 UI는 각 프로젝트의 체크아웃에만 존재한다:
+
+1. 서버에 이 저장소와 별도 저장소인
+   [`boranet-admin-panel`](https://github.com/bomsan69/admin-panel)
+   ([`LibreChat-AI/admin-panel`](https://github.com/LibreChat-AI/admin-panel)의 포크)을 나란히
+   체크아웃한다.
+2. 이 저장소에 `.env`(`.env.example` 기반, 운영용 시크릿으로 새로 작성 — 개발용 `.env`를 그대로
+   복사하지 않는다)와 `librechat.yaml`(개발용과 동일한 내용: `Qwen3.6` 엔드포인트, `modelSpecs`
+   디폴트, `erp` MCP 서버)을 만든다. 인터넷에 노출하기 전에 `.env`의 `ALLOW_REGISTRATION=false`로
+   설정한다 — 관리자만 계정을 만드는 인터넷 공개 인스턴스에서는 자가 가입을 꺼 둬야 한다.
+3. [`deploy-compose.override.yml.example`](../../deploy-compose.override.yml.example)을
+   `deploy-compose.override.yml`(gitignore 대상)로 복사하고, 표시된 두 경로(이 서버에서
+   `erp_connector`와 `boranet-admin-panel`이 체크아웃된 위치)를 채운다.
+4. 이 배포에 필요한 서비스만 이름으로 지정해서 띄운다 — `client`를 빼는 것이 nginx를 건너뛰는
+   방법이다:
+   ```bash
+   docker compose -f deploy-compose.yml -f deploy-compose.override.yml \
+     up -d --build api admin-panel mongodb meilisearch vectordb rag_api
+   ```
+
 ### 쿠버네티스
 
 Helm 차트는 [`helm/librechat`](../../helm/librechat)에 있다(차트 3.2.3). `values.yaml`, 예제,

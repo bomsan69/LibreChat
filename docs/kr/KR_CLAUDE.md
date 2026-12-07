@@ -29,11 +29,13 @@
 
 ## 관련 프로젝트: Admin Panel
 
-별도 프로젝트인 **LibreChat Admin Panel**(`https://github.com/LibreChat-AI/admin-panel`;
-Docker 이미지 `registry.librechat.ai/librechat-ai/librechat-admin-panel`로 배포됨)이 이 앱과 함께
+별도 프로젝트인 **LibreChat Admin Panel**(업스트림 `https://github.com/LibreChat-AI/admin-panel`;
+공식 Docker 이미지는 `registry.librechat.ai/librechat-ai/librechat-admin-panel`)이 이 앱과 함께
 떠서 `librechat.yaml`에 해당하는 설정과 role/group 권한을 자체 웹 UI로 관리한다. **이 소스코드는
 이 저장소에 없다.** 이 포크 작업용 로컬 클론 위치는
-`/Users/jeahyungchung/Project/claude_code/boranet-admin-panel`이다.
+`/Users/jeahyungchung/Project/claude_code/boranet-admin-panel`이고, 그 클론의 `origin`은 포크
+`https://github.com/bomsan69/admin-panel`이다. 운영 배포는 공식 이미지가 아니라 이 포크 소스로
+빌드한다 — README의 "이 포크의 배포 방식" 절 참고.
 
 **이 로컬 클론에 대한 접근 권한은 읽기 전용이다 — 소스를 절대 수정하지 않는다.** 그곳의 버그가
 지금 당장 뭔가를 막고 있어도(예: 이 저장소의 변경을 끝까지 검증하려고 그 dev 서버를 띄웠는데

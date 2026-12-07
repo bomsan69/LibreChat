@@ -1,0 +1,51 @@
+# This fork's production override for `deploy-compose.yml`.
+#
+# `deploy-compose.yml` on its own pulls the published upstream images and fronts everything
+# with an nginx container doing its own TLS. This deployment instead puts a Cloudflare Tunnel
+# (Zero Trust) in front, which terminates TLS at Cloudflare's edge and forwards plain HTTP to a
+# local port on this host — so nginx's TLS and domain routing are not needed, and this override
+# skips the `client` (nginx) service entirely (see the `docker compose up` command below, which
+# lists services explicitly and leaves `client` out).
+#
+# Usage:
+#   1. Copy this file to `deploy-compose.override.yml` on the server (that name is gitignored;
+#      this `.example` file is the only copy that is committed).
+#   2. Fill in the two paths marked CHANGE ME below.
+#   3. Start only the services this deployment needs, by name, which is what skips `client`:
+#
+#        docker compose -f deploy-compose.yml -f deploy-compose.override.yml \
+#          up -d --build api admin-panel mongodb meilisearch vectordb rag_api
+#
+# Cloudflare Tunnel itself (`cloudflared`) is set up separately, outside Docker Compose, and is
+# expected to already point `https://boranet.aifreechatbot.com` at `http://localhost:3000` on
+# this host — which is exactly where `api`, below, publishes.
+
+services:
+  # Built from this repo's own source, not the published registry image: the admin
+  # user-creation and password-change endpoints only exist in this checkout.
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.multi
+      target: api-build
+    image: boranet-librechat-api:latest
+    ports:
+      - "3000:3080" # Publicly reachable, through the Cloudflare Tunnel pointed at this port.
+    volumes:
+      - /opt/mcp/erp_connector:/opt/mcp/erp_connector # CHANGE ME: where the erp_connector checkout lives on this server.
+    environment:
+      ERP_API_TOKEN: ${ERP_API_TOKEN}
+      UV_CACHE_DIR: /tmp/uv-cache
+      UV_PROJECT_ENVIRONMENT: /tmp/erp-venv
+      SCHEDULES_SINGLE_PROCESS: "true"
+
+  # Built from the separate boranet-admin-panel checkout on this same server — a different
+  # repository, so `context` points outside this one. Bound to 127.0.0.1 only: never reachable
+  # from the public internet, only from this host itself (reach it from your own machine with
+  # `ssh -L 3001:localhost:3001 <user>@<this-server>`, then open http://localhost:3001 locally).
+  admin-panel:
+    build:
+      context: /opt/boranet-admin-panel # CHANGE ME: where that repo is checked out on this server.
+    image: boranet-admin-panel:latest
+    ports:
+      - "127.0.0.1:3001:3000"

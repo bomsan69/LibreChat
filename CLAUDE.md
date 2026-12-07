@@ -29,11 +29,14 @@ the translation follows it.
 
 ## Related project: the Admin Panel
 
-A separate project, the **LibreChat Admin Panel** (`https://github.com/LibreChat-AI/admin-panel`;
-deployed from the Docker image `registry.librechat.ai/librechat-ai/librechat-admin-panel`), runs
-alongside this app and manages `librechat.yaml`-equivalent config and role/group permissions
-through its own web UI. **Its source is not in this repository.** The local clone used for this
-fork's work on it is at `/Users/jeahyungchung/Project/claude_code/boranet-admin-panel`.
+A separate project, the **LibreChat Admin Panel** (upstream
+`https://github.com/LibreChat-AI/admin-panel`; the officially published Docker image is
+`registry.librechat.ai/librechat-ai/librechat-admin-panel`), runs alongside this app and manages
+`librechat.yaml`-equivalent config and role/group permissions through its own web UI. **Its
+source is not in this repository.** The local clone used for this fork's work on it is at
+`/Users/jeahyungchung/Project/claude_code/boranet-admin-panel`, whose own `origin` is the fork
+`https://github.com/bomsan69/admin-panel`. Production builds from that fork's source, not the
+published image — see README's "This fork's deployment" section.
 
 **Access to that local clone is read-only — never edit its source.** This holds even when a bug
 there is actively blocking something, including verifying a change from this repo end-to-end

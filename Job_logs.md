@@ -8,6 +8,12 @@
 - `Dockerfile.multi` 수정 — `api-build` 스테이지에 Alpine 네이티브 `python3` 설치 + `ENV UV_PYTHON=/usr/bin/python3`로 모든 MCP 서버의 `uv run`이 올바른 인터프리터를 쓰도록 고정
 - 서버에서 즉시 확인: ERP MCP 46개 도구 정상 로드
 
+### 배포 관련 문서 정리
+- `.gitignore` — `deploy-compose.override.yaml`/`.yml` 추가 (머신별 배포 설정이 커밋되지 않도록)
+- `deploy-compose.override.yml.example` 신규 — Cloudflare Tunnel 기반 배포에서 소스로 빌드한 `api`/`admin-panel` 이미지를 쓰는 override 템플릿
+- `README.md` / `docs/kr/KR_README.md` — "이 포크의 배포 방식: Cloudflare Tunnel, nginx 미사용" 절 추가 (실제 적용한 단계 기술)
+- `CLAUDE.md` / `docs/kr/KR_CLAUDE.md` — Admin Panel 관련 서술 보정: 운영 배포는 공식 이미지가 아니라 `bomsan69/admin-panel` 포크 소스로 빌드한다는 내용 추가
+
 ## 2026-12-06
 
 ### 프로젝트 문서 체계 구축
